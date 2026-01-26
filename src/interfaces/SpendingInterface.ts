@@ -19,9 +19,9 @@ const SpendigFromAPI = (data: any) => {
     const gastos: SpendingInterface[] = data.map((item: any) => ({
         id: item.id,
         name: item.name,
-        description: item.email,
-        amount: item.phone.length, // Usando la longitud del teléfono como monto de ejemplo
-        category: item.website,
+        description: item.description,
+        amount: item.amount,
+        category: item.category,
     }));
     return gastos;
 }
@@ -33,21 +33,42 @@ const FetchSpending = async (): Promise<SpendingInterface[]> => {
 
     return new Promise(async(resolve,reject) => {
         try {
-            const response = await fetch('https://jsonplaceholder.typicode.com/users');
+            const response = await fetch('http://localhost:8081/api/payment');
             if (!response.ok) {
                 throw new Error('Network response was not ok');
             }
             const spendings = await response.json();
             const jsonData = SpendigFromAPI(spendings);
             resolve(jsonData);
-        } catch (error) 
-        {
+        } catch (error) {
             reject(error);
         }
     });
 
 };
 
+/*
+ * @description: Función para crear un nuevo gasto en la API
+ */
+const createSpending = async (newSpending: any): Promise<SpendingInterface> => {
+    return new Promise(async (resolve, reject) => {
+        try {
+            const response = await fetch('http://localhost:8081/api/payment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(newSpending),
+            });
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            const newSpendingResponse = await response.json();
+            resolve(newSpendingResponse);
+        } catch (error) {
+            reject(error);
+        }
+    });
+};
 
-
-export { FetchSpending };
+export { FetchSpending, createSpending };
