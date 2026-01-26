@@ -1,18 +1,24 @@
-
 import { useEffect, useState } from "react";
 import type SpendingInterface from "../interfaces/SpendingInterface";
 import { FetchSpending } from "../interfaces/SpendingInterface";
 import './Home.css';
 import Spending from "../components/atoms/Spending";
+import ButtonAdd from "../components/atoms/ButtonAdd";
+import Modal from "../components/Modal";
+
 /*
  * @author: Daira
- * @date: 2026-01-22, Jan 22, 2026
- * @description: Home page que muestra la lista de gastos recientes y la visión de gastos
+ * @date: 2026-01-22
+ * @description: Home page corregida (Sin bucle infinito y con ID real)
  */
 
 const Home = () => {
     const [spending, setSpending] = useState<SpendingInterface[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingItem, setEditingItem] = useState<SpendingInterface | null>(null);
+
+    // 1. VARIABLE INTERRUPTOR: Para controlar cuándo recargar
+    const [refresh, setRefresh] = useState(false);
 
     useEffect(() => {
         FetchSpending().then((data: SpendingInterface[]) => {
@@ -20,16 +26,34 @@ const Home = () => {
         }).catch((error) => {
             console.error("Error fetching spending data:", error);
         });
-    }, []);
+        // 2. CORRECCIÓN DEL BUCLE: Solo recarga si cambia 'refresh', no 'spending'
+    }, [refresh]);
 
-    const renderSpending = (item: SpendingInterface, index: number) => {
+    // 3. FUNCIÓN DE RECARGA: Simplemente cambiamos el interruptor
+    const handleSuccess = () => {
+        setRefresh(!refresh);
+    };
+    const handleEditClick = (item: SpendingInterface) => {
+        setEditingItem(item); // Guardamos el gasto seleccionado
+        setIsModalOpen(true); // Abrimos el modal
+    };
 
+    // 3. Función para manejar el botón de AGREGAR (Nuevo)
+    const handleAddClick = () => {
+        setEditingItem(null); // Limpiamos para que el modal sepa que es NUEVO
+        setIsModalOpen(true);
+    };
+    const renderSpending = (item: SpendingInterface) => {
         return <Spending
-            key={index}
+            // 4. CORRECCIÓN DE DELETE: Usamos el ID de la base de datos, NO el index
+            id={Number(item.id)}
+            key={item.id} // Es buena práctica usar el ID real como key también
             name={item.name}
             description={item.description}
             mount={item.amount}
             category={item.category}
+            onDeleted={handleSuccess}
+            onEdit={() => handleEditClick(item)}
         />
     };
 
@@ -45,7 +69,15 @@ const Home = () => {
                 Marcador de límites
             </div>
         </div>
-
+        <div className='button-add'>
+            <ButtonAdd onClick={() => setIsModalOpen(true)} />
+        </div>
+        <Modal
+            onSuccess={handleSuccess}
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            spendingToEdit={editingItem}
+        />
     </div>;
 }
 

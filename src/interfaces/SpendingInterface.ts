@@ -71,4 +71,37 @@ const createSpending = async (newSpending: any): Promise<SpendingInterface> => {
     });
 };
 
-export { FetchSpending, createSpending };
+const deleteSpending = async (id: number): Promise<void> => {
+    return new Promise(async (resolve, reject) => {
+        try {
+            const response = await fetch(`http://localhost:8081/api/payment/${id}`, {
+                method: 'DELETE',
+            });
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            } else {
+                resolve();
+            }
+        } catch (error) {
+            reject(error);
+        }   
+    });
+}
+// Agrega esto junto a tus otras funciones
+const updateSpending = async (id: number | string, updatedSpending: any) => {
+    try {
+        const response = await fetch(`http://localhost:8081/api/payment/${id}`, {
+            method: 'PUT', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedSpending)
+        });
+
+        if (!response.ok) throw new Error('Error al actualizar');
+        return await response.json();
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+};
+
+export { FetchSpending, createSpending, deleteSpending,updateSpending };

@@ -1,4 +1,5 @@
 .spending-container {
+    position: relative;
     box-sizing: border-box;
     background: rgba(0, 0, 0, 0.664);
     backdrop-filter: blur(10px);
@@ -6,38 +7,48 @@
     padding: 0 20px;
     margin-bottom: 15px;
     cursor: pointer;
-    transition: background 0.3s ease, transform 0.2s ease;
-    overflow: hidden;
+    transition: background 0.3s ease, transform 0.2s ease, z-index 0s;
     font-family: Arial, Helvetica, sans-serif;
     color: white;
+    
+    /* IMPORTANTE: Permitir que el menú sobresalga */
+    overflow: visible; 
+    z-index: 1;
+}
+
+/* 1. LA CLAVE: Subir la tarjeta al frente cuando se toca o expande */
+.spending-container:hover,
+.spending-container.expanded {
+    z-index: 100; /* Esto evita que la tarjeta de abajo tape el menú */
+}
+
+.spending-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative; /* Contexto para el menú */
 }
 
 .spending-amount {
     display: flex;
     justify-content: space-between;
     align-items: center; 
-    height: 45px; 
-    line-height: 1;
+    flex-grow: 1;
+    height: 45px;
 }
 
-.spending-name {
-    font-weight: 500;
+.spending-menu-zone {
+    margin-left: 10px;
+    position: relative; /* Ancla para el KebapMenu */
 }
 
-.spending-mount {
-    font-weight: bold;
-    font-family: 'Courier New', Courier, monospace;
-}
-
-
+/* 2. LOS DETALLES: El overflow:hidden va AQUÍ, no en el padre */
 .spending-details {
     max-height: 0;
     opacity: 0;
     transition: all 0.4s ease-in-out;
-    padding-bottom: 0;
-    /* La línea ahora es un borde que se anima con el contenedor */
+    overflow: hidden; /* Corta el texto largo, pero no el menú del header */
     border-top: 1px solid transparent; 
-    
 }
 
 .spending-container.expanded .spending-details {
@@ -45,32 +56,11 @@
     opacity: 1;
     padding-top: 10px;    
     padding-bottom: 15px; 
-    
-    border-image: linear-gradient(to right, 
-        transparent, 
-        rgba(255, 255, 255, 0.4), 
-        transparent
-    ) 1;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-/* Eliminamos los ::before para evitar el desfase de animación */
-.spending-container.expanded .spending-details::before {
-    display: none;
-}
-
-.spending-category {
-    font-size: 0.7rem;
-    color: #aaa;
-    text-transform: uppercase;
-    margin: 0;
-}
-
-.spending-description {
-    font-size: 0.9rem;
-    margin: 5px 0 0 0;
-    color: #eee;
-}
-
-.spending-container:hover {
-    background: rgba(29, 29, 29, 0.664);
-}
+/* Estilos de texto */
+.spending-name { font-weight: 500; }
+.spending-mount { font-weight: bold; font-family: 'Courier New', monospace; }
+.spending-category { font-size: 0.7rem; color: #aaa; text-transform: uppercase; margin: 0; }
+.spending-description { font-size: 0.9rem; margin: 5px 0 0 0; color: #eee; }
