@@ -17,7 +17,7 @@ const MainLayout = (props: any) => {
         </header>
 
         <div className="main-layout"> {/* CONTENEDOR FLEX */}
-            <aside className='asidebar'> Barra</aside>
+            {/* <aside className='asidebar'> Barra</aside> */}
 
             <main className="main-content" >
                 {props.children}

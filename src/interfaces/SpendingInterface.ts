@@ -33,7 +33,7 @@ const FetchSpending = async (): Promise<SpendingInterface[]> => {
 
     return new Promise(async(resolve,reject) => {
         try {
-            const response = await fetch('http://localhost:8081/api/payment');
+            const response = await fetch('http://localhost:8081/spendings');
             if (!response.ok) {
                 throw new Error('Network response was not ok');
             }
@@ -53,7 +53,7 @@ const FetchSpending = async (): Promise<SpendingInterface[]> => {
 const createSpending = async (newSpending: any): Promise<SpendingInterface> => {
     return new Promise(async (resolve, reject) => {
         try {
-            const response = await fetch('http://localhost:8081/api/payment', {
+            const response = await fetch('http://localhost:8081/spendings', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -74,7 +74,7 @@ const createSpending = async (newSpending: any): Promise<SpendingInterface> => {
 const deleteSpending = async (id: number): Promise<void> => {
     return new Promise(async (resolve, reject) => {
         try {
-            const response = await fetch(`http://localhost:8081/api/payment/${id}`, {
+            const response = await fetch(`http://localhost:8081/spendings/${id}`, {
                 method: 'DELETE',
             });
             if (!response.ok) {
@@ -90,7 +90,7 @@ const deleteSpending = async (id: number): Promise<void> => {
 // Agrega esto junto a tus otras funciones
 const updateSpending = async (id: number | string, updatedSpending: any) => {
     try {
-        const response = await fetch(`http://localhost:8081/api/payment/${id}`, {
+        const response = await fetch(`http://localhost:8081/spendings/${id}`, {
             method: 'PUT', 
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(updatedSpending)
@@ -104,4 +104,39 @@ const updateSpending = async (id: number | string, updatedSpending: any) => {
     }
 };
 
-export { FetchSpending, createSpending, deleteSpending,updateSpending };
+
+
+const TotalSpendings = async (date: Date): Promise<number> => {
+    // Obtenemos YYYY-MM-DD
+    const formattedDate = date.toISOString().split('T')[0];
+    
+    const response = await fetch(`http://localhost:8081/spendings/totalSpendings?date=${formattedDate}`);
+    
+    if (!response.ok) {
+        throw new Error('Network response was not ok');
+    }
+
+    return await response.json(); 
+};
+const TotalMissingSpendings = async (date: Date): Promise<number> => {
+    // Obtenemos YYYY-MM-DD
+    const formattedDate = date.toISOString().split('T')[0];
+    
+    const response = await fetch(`http://localhost:8081/spendings/totalMissingSpendings?date=${formattedDate}`);
+    
+    if (!response.ok) {
+        throw new Error('Network response was not ok');
+    }
+
+    return await response.json(); 
+};
+const getSpendingsByDate = async (date: Date, type: string, paid: boolean): Promise<number> => {
+    const formattedDate = date.toISOString().split('T')[0];
+    const response = await fetch(`http://localhost:8081/spendings/totalSpendingsByDate?date=${formattedDate}&type=${type}&paid=${paid}`);
+    if (!response.ok) {
+        throw new Error('Network response was not ok');
+    }
+    return await response.json();
+};
+
+export { FetchSpending, createSpending, deleteSpending,updateSpending,TotalSpendings,TotalMissingSpendings, getSpendingsByDate };

@@ -10,7 +10,7 @@ interface SpendingProps {
     category: string;
     id: number;
     onDeleted: () => void;
-    onEdit: () => void; // <--- 1. AGREGAMOS ESTA PROP NUEVA
+    onEdit: () => void; 
 }
 
 const Spending = ({ name, description, mount, category, id, onDeleted, onEdit }: SpendingProps) => { // <--- 2. LA RECIBIMOS AQUÍ
@@ -29,6 +29,7 @@ const Spending = ({ name, description, mount, category, id, onDeleted, onEdit }:
         <div className={`spending-container ${isExpanded ? 'expanded' : ''}`}>
             <div className="spending-header">
                 <div className="spending-amount" onClick={() => setIsExpanded(!isExpanded)}>
+                    
                     <div className="spending-name">{name}</div>
                     <div className="spending-mount">${mount}</div>
                 </div>

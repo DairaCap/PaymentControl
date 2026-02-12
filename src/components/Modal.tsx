@@ -13,7 +13,7 @@ interface ModalProps {
     isOpen: boolean;
     onClose: () => void;
     onSuccess: () => void;
-    spendingToEdit?: any; // El objeto completo del gasto a editar
+    spendingToEdit?: any;
 }
 
 const Modal = ({ isOpen, onClose, onSuccess, spendingToEdit }: ModalProps) => {
@@ -49,8 +49,6 @@ const Modal = ({ isOpen, onClose, onSuccess, spendingToEdit }: ModalProps) => {
         }
     }, [spendingToEdit, isOpen]); 
 
-    // Sobre tu duda: ¿Puede ser event:any? 
-    // Sí, podría ser 'any', pero dejarlo así como lo tienes es mucho mejor (Typescript estricto).
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         setFormData({
             ...formData,
@@ -71,10 +69,7 @@ const Modal = ({ isOpen, onClose, onSuccess, spendingToEdit }: ModalProps) => {
         };
 
         try {
-            // 2. AQUÍ ESTÁ LA LÓGICA CLAVE
             if (spendingToEdit) {
-                // --- MODO EDICIÓN ---
-                // Usamos el ID que viene en spendingToEdit
                 await updateSpending(spendingToEdit.id, payload);
                 console.log("Gasto actualizado correctamente");
             } else {
@@ -97,7 +92,6 @@ const Modal = ({ isOpen, onClose, onSuccess, spendingToEdit }: ModalProps) => {
     return (
         <div className="modal-overlay" onClick={onClose}>
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                {/* 3. Título dinámico */}
                 <h2>{spendingToEdit ? 'Editar Gasto' : 'Registrar Gasto'}</h2>
                 
                 <form className="modal-form" onSubmit={handleSubmit}>
